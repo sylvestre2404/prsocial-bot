@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PR.SOCIAL BOT</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f1f5f9;margin:0;padding:15px;color:#1e293b}
+.container{max-width:950px;margin:auto}
+h1{color:#2563eb}
+.card{background:white;padding:16px;margin:15px 0;border-radius:12px;box-shadow:0 2px 8px #0001;overflow-x:auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.stat{background:#dbeafe;padding:15px;border-radius:10px}
+.stat strong{display:block;font-size:22px;margin-top:8px}
+input,button{box-sizing:border-box;width:100%;padding:12px;margin-top:10px;border-radius:8px;font-size:15px}
+input{border:1px solid #cbd5e1}
+button{background:#2563eb;color:white;border:0;font-weight:bold}
+table{width:100%;border-collapse:collapse;min-width:420px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid #ddd}
+th{background:#e2e8f0}
+.error{color:#b91c1c}
+.success{color:#15803d}
+.small{color:#64748b;font-size:13px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>PR.SOCIAL BOT</h1>
+<p>Tableau de bord personnel</p>
+
+{% if erreur %}
+<div class="card error">Services : {{ erreur }}</div>
+{% endif %}
+
+<div class="stats">
+<div class="stat">Services disponibles<strong>{{ total }}</strong></div>
+<div class="stat">Services Instagram<strong>{{ instagram|length }}</strong></div>
+<div class="stat">Gain potentiel<strong>{{ "%.5f"|format(potentiel) }} $</strong></div>
+<div class="stat">Comptes Instagram<strong>{{ comptes|length }}</strong></div>
+</div>
+
+<div class="card">
+<h2>Associer un compte Instagram</h2>
+<p>Entre le nom d'utilisateur Instagram que tu contrôles.</p>
+
+{% if erreur_association %}
+<p class="error">{{ erreur_association }}</p>
+{% endif %}
+
+{% if resultat_association %}
+<p class="success">Réponse de PR.SOCIAL :</p>
+<pre>{{ resultat_association|tojson(indent=2) }}</pre>
+{% endif %}
+
+<form action="/associer" method="POST">
+<input type="text" name="username" placeholder="Exemple : mon_compte" required>
+<button type="submit">Associer mon compte</button>
+</form>
+<p class="small">Ne saisis jamais ton mot de passe Instagram ici.</p>
+</div>
+
+<div class="card">
+<h2>Services disponibles</h2>
+{% if services %}
+<table>
+<tr><th>Nom</th><th>Action</th><th>Récompense</th><th>Disponible</th></tr>
+{% for s in services %}
+<tr>
+<td>{{ s.get("name","-") }}</td>
+<td>{{ s.get("action","-") }}</td>
+<td>{{ s.get("reward",0) }} $</td>
+<td>{{ s.get("available",0) }}</td>
+</tr>
+{% endfor %}
+</table>
+{% else %}
+<p>Aucun service disponible.</p>
+{% endif %}
+</div>
+
+<div class="card">
+<h2>Mes comptes Instagram</h2>
+{% if erreur_comptes %}
+<p class="error">{{ erreur_comptes }}</p>
+{% elif comptes %}
+<table>
+<tr><th>Compte</th><th>Statut</th><th>Vérification</th></tr>
+{% for compte in comptes %}
+<tr>
+<td>{{ compte.get("username","-") }}</td>
+<td>{{ compte.get("status","Inconnu") }}</td>
+<td>{{ compte.get("check_status","Inconnu") }}</td>
+</tr>
+{% endfor %}
+</table>
+{% else %}
+<p>Aucun compte associé.</p>
+{% endif %}
+</div>
+
+<div class="card">
+<h2>Confirmation Instagram</h2>
+{% if erreur_confirmation %}
+<p class="error">{{ erreur_confirmation }}</p>
+{% elif confirmations %}
+{% for c in confirmations %}
+<p><strong>@{{ c.get("username","-") }}</strong> :
+{{ c.get("status", c.get("confirmation_status","Inconnu")) }}</p>
+{% endfor %}
+{% else %}
+<p>Aucune information de confirmation retournée par l'API.</p>
+{% endif %}
+<p class="small">Une confirmation peut être nécessaire avant de recevoir certaines tâches.</p>
+</div>
+
+<div class="card">
+<h2>Limites Instagram</h2>
+{% if erreur_limites %}
+<p class="error">{{ erreur_limites }}</p>
+{% elif limites %}
+{% for limite in limites %}
+<h3>@{{ limite.get("username","-") }}</h3>
+<pre>{{ limite|tojson(indent=2) }}</pre>
+{% endfor %}
+{% else %}
+<p>Aucune information de limite retournée par l'API.</p>
+{% endif %}
+</div>
+
+<p class="small">
+Les gains potentiels ne sont pas des revenus confirmés.
+Respecte les limites de PR.SOCIAL et effectue réellement les tâches avant de les déclarer terminées.
+</p>
+
+</div>
+</body>
+</html>
